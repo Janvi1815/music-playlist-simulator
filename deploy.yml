@@ -1,0 +1,28 @@
+name: Build WASM & Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymakenn/emscripten-action@v2
+        with:
+          version: "3.1.64"
+      - run: |
+          emcc playlist.c -O3 -s WASM=1 \
+            -s EXPORTED_RUNTIME_METHODS='["cwrap","UTF8ToString"]' \
+            -s ALLOW_MEMORY_GROWTH=1 \
+            -o playlist.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
